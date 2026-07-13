@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nourish — Food & Body Log</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --sage: #6B8F71;
+    --sage-light: #A8C5AC;
+    --sage-pale: #EAF0EB;
+    --earth: #8B6F5C;
+    --earth-light: #C4A99A;
+    --cream: #FAF8F4;
+    --ink: #1E1E1E;
+    --ink-mid: #4A4A4A;
+    --ink-soft: #8A8A8A;
+    --line: #E2DDD8;
+    --white: #FFFFFF;
+    --warn: #C96A3E;
+    --gold: #C9A84C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+  }
+  .header-date {
+    font-size: 12px;
+    color: var(--sage-light);
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+  }
+
+  /* Nav tabs */
+  .nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    padding: 0 24px;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-tab.active {
+    color: var(--sage);
+    border-bottom-color: var(--sage);
+  }
+
+  /* Main layout */
+  .main { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input[type="text"], input[type="number"], input[type="datetime-local"], textarea, select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--sage); background: var(--white); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Rating buttons */
+  .rating-group { margin-bottom: 16px; }
+  .rating-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rating-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .rating-btn:hover { border-color: var(--sage-light); color: var(--sage); }
+  .rating-btn.selected-hunger { background: var(--warn); border-color: var(--warn); color: var(--white); }
+  .rating-btn.selected-satiety { background: var(--sage); border-color: var(--sage); color: var(--white); }
+
+  /* Buttons */
+  .btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--sage); color: var(--white); }
+  .btn-primary:hover { background: #5a7860; }
+  .btn-secondary { background: var(--line); color: var(--ink-mid); }
+  .btn-secondary:hover { background: #d0c9c2; }
+  .btn-earth { background: var(--earth); color: var(--white); }
+  .btn-earth:hover { background: #7a6050; }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+  /* Log entries */
+  .entry {
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+  }
+  .entry:last-child { border-bottom: none; }
+  .entry-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .entry-food { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .entry-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge-hunger { background: #FEE8DC; color: var(--warn); }
+  .badge-satiety { background: var(--sage-pale); color: var(--sage); }
+  .entry-notes { font-size: 13px; color: var(--ink-soft); margin-top: 6px; font-style: italic; }
+  .entry-insight {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #f0f7f1 0%, #f7f4f0 100%);
+    border-left: 3px solid var(--sage);
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+  .entry-insight .insight-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--sage);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  /* Weight chart */
+  .chart-container { width: 100%; overflow-x: auto; }
+  canvas { max-width: 100%; }
+
+  /* Weight entries list */
+  .weight-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .weight-row:last-child { border-bottom: none; }
+  .weight-val { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; color: var(--earth); }
+  .weight-date { color: var(--ink-soft); font-size: 13px; }
+  .weight-delta { font-size: 12px; font-weight: 500; }
+  .weight-delta.up { color: var(--warn); }
+  .weight-delta.down { color: var(--sage); }
+
+  /* Insights panel */
+  .insight-card {
+    background: linear-gradient(135deg, var(--sage-pale) 0%, #f5f0ea 100%);
+    border: 1px solid var(--sage-light);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .insight-card .insight-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    color: var(--sage);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .insight-card p { font-size: 13px; color: var(--ink-mid); line-height: 1.6; }
+
+  /* Empty states */
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--ink-soft);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-msg { font-size: 14px; line-height: 1.5; }
+
+  /* Loading spinner */
+  .loading {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(107,143,113,0.3);
+    border-top-color: var(--sage);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } }
+
+  .tag { display: inline-block; padding: 2px 8px; background: var(--line); border-radius: 4px; font-size: 11px; color: var(--ink-mid); margin: 2px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.1s;
+  }
+  .delete-btn:hover { background: #fee; color: var(--warn); }
+
+  .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat-box {
+    flex: 1;
+    min-width: 90px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--ink); }
+  .stat-lbl { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Nourish</div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<div class="nav">
+  <button class="nav-tab active" onclick="switchTab('log')">Log Food</button>
+  <button class="nav-tab" onclick="switchTab('history')">History</button>
+  <button class="nav-tab" onclick="switchTab('weight')">Weight</button>
+  <button class="nav-tab" onclick="switchTab('insights')">Insights</button>
+</div>
+
+<div class="main">
+
+  <!-- LOG FOOD TAB -->
+  <div id="tab-log">
+    <div class="card">
+      <div class="card-title">What did you eat?</div>
+
+      <label>Food / Meal Description</label>
+      <textarea id="foodDesc" placeholder="e.g. Greek yogurt with honey and walnuts, black coffee…" rows="3"></textarea>
+
+      <div class="two-col">
+        <div>
+          <label>Date & Time</label>
+          <input type="datetime-local" id="foodTime">
+        </div>
+        <div>
+          <label>Meal Type</label>
+          <select id="mealType">
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option>
+            <option value="snack">Snack</option>
+            <option value="drink">Drink</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rating-group">
+        <label>Hunger before eating <span style="color:var(--ink-soft);text-transform:none;font-weight:400;">(1 = not hungry, 5 = ravenous)</span></label>
+        <div class="rating-row" id="hungerRating">
+          <button class="rating-btn" onclick="setRating('hunger',1)">1</button>
+          <button class="rating-btn" onclick="setRating('hunger',2)">2</button>
+          <button class="rating-btn" onclick="setRating('hunger',3)">3</button>
+          <button class="rating-btn" onclick="setRating('hunger',4)">4</button>
+          <button class="rating-btn" onclick="setRating('hunger',5)">5</button>
+        </div>
+      </div>
+
+      <div class="rating-group">
+        <label>Satisfaction after eating <span style="color:var(--ink-soft);text-transform:none;font-weight:400;">(1 = still hungry, 5 = very full)</span></label>
+        <div class="rating-row" id="satietyRating">
+          <button class="rating-btn" onclick="setRating('satiety',1)">1</button>
+          <button class="rating-btn" onclick="setRating('satiety',2)">2</button>
+          <button class="rating-btn" onclick="setRating('satiety',3)">3</button>
+          <button class="rating-btn" onclick="setRating('satiety',4)">4</button>
+          <button class="rating-btn" onclick="setRating('satiety',5)">5</button>
+        </div>
+      </div>
+
+      <label>Notes (optional)</label>
+      <input type="text" id="foodNotes" placeholder="How you felt, context, cravings…">
+
+      <button class="btn btn-primary" onclick="logFood()" id="logBtn">Save Entry</button>
+    </div>
+
+    <div id="todaySection" class="card" style="display:none;">
+      <div class="card-title">Today so far</div>
+      <div id="todayEntries"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="hidden">
+    <div class="card">
+      <div class="section-label">Filter</div>
+      <div class="two-col">
+        <div>
+          <label>From</label>
+          <input type="datetime-local" id="filterFrom">
+        </div>
+        <div>
+          <label>To</label>
+          <input type="datetime-local" id="filterTo">
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="renderHistory()">Apply</button>
+      <button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="clearHistoryFilter()">Clear</button>
+    </div>
+    <div class="card">
+      <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <!-- WEIGHT TAB -->
+  <div id="tab-weight" class="hidden">
+    <div class="card">
+      <div class="card-title">Log Weight</div>
+      <div class="two-col">
+        <div>
+          <label>Weight (lbs)</label>
+          <input type="number" id="weightVal" placeholder="e.g. 152.4" step="0.1">
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="weightDate">
+        </div>
+      </div>
+      <button class="btn btn-earth" onclick="logWeight()">Save Weight</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Weight over time</div>
+      <div id="weightChartWrap">
+        <canvas id="weightChart" height="220"></canvas>
+      </div>
+      <div id="weightList" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS TAB -->
+  <div id="tab-insights" class="hidden">
+    <div class="card" id="apiKeyCard">
+      <div class="card-title">AI Setup</div>
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:12px;">
+        Insights are powered by Claude. Paste your own Anthropic API key to enable this feature —
+        it's saved only in this browser's local storage, never sent anywhere except directly to Anthropic's API.
+      </p>
+      <p style="font-size:12px;color:var(--warn);margin-bottom:12px;">
+        ⚠️ Because this is a plain website (not an app with a backend), your key is visible to anyone who opens browser dev tools on this device.
+        Only use this on a private/unlisted site, and don't share the URL publicly.
+      </p>
+      <label>Anthropic API Key</label>
+      <input type="text" id="apiKeyInput" placeholder="sk-ant-...">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save Key</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearApiKey()">Remove Key</button>
+      </div>
+      <div id="apiKeyStatus" style="margin-top:10px;font-size:12px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">AI Insights</div>
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:16px;">Ask anything about your eating patterns, or click a quick prompt below.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        <button class="btn btn-secondary btn-sm" onclick="quickInsight('What patterns do you notice in my hunger and satiety ratings?')">Hunger patterns</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickInsight('What foods tend to satisfy me most?')">Most satisfying foods</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickInsight('When do I tend to eat when not very hungry?')">Emotional eating</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickInsight('Give me 3 actionable suggestions based on my log.')">Suggestions</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickInsight('What time of day do I tend to overeat?')">Timing</button>
+      </div>
+      <textarea id="insightQuestion" placeholder="Ask about your patterns, specific foods, timing…" rows="2"></textarea>
+      <button class="btn btn-primary" onclick="getInsights()">Get Insights</button>
+    </div>
+
+    <div id="insightResult"></div>
+
+    <div class="card" id="statsCard">
+      <div class="card-title">Quick Stats</div>
+      <div id="quickStats"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Storage helpers ──
+const FOOD_KEY = 'nourish_food_log';
+const WEIGHT_KEY = 'nourish_weight_log';
+
+async function loadFood() {
+  try {
+    const raw = localStorage.getItem(FOOD_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+async function saveFood(entries) {
+  localStorage.setItem(FOOD_KEY, JSON.stringify(entries));
+}
+async function loadWeight() {
+  try {
+    const raw = localStorage.getItem(WEIGHT_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+async function saveWeight(entries) {
+  localStorage.setItem(WEIGHT_KEY, JSON.stringify(entries));
+}
+
+// ── State ──
+let hungerVal = null, satietyVal = null;
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set header date
+  document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric'});
+
+  // Default food time to now
+  const now = new Date();
+  const local = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  document.getElementById('foodTime').value = local;
+  document.getElementById('weightDate').value = local.slice(0,10);
+
+  // Auto-select meal type by time
+  const h = now.getHours();
+  const mealSel = document.getElementById('mealType');
+  if (h < 10) mealSel.value = 'breakfast';
+  else if (h < 14) mealSel.value = 'lunch';
+  else if (h < 17) mealSel.value = 'snack';
+  else mealSel.value = 'dinner';
+
+  renderToday();
+});
+
+// ── Tab switching ──
+function switchTab(name) {
+  ['log','history','weight','insights'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.nav-tab').forEach((el, i) => {
+    el.classList.toggle('active', ['log','history','weight','insights'][i] === name);
+  });
+  if (name === 'history') renderHistory();
+  if (name === 'weight') renderWeight();
+  if (name === 'insights') renderQuickStats();
+}
+
+// ── Ratings ──
+function setRating(type, val) {
+  if (type === 'hunger') { hungerVal = val; }
+  else { satietyVal = val; }
+  document.querySelectorAll(`#${type}Rating .rating-btn`).forEach((btn, i) => {
+    btn.classList.remove('selected-hunger','selected-satiety');
+    if (i + 1 === val) btn.classList.add(type === 'hunger' ? 'selected-hunger' : 'selected-satiety');
+  });
+}
+
+// ── Log food ──
+async function logFood() {
+  const desc = document.getElementById('foodDesc').value.trim();
+  if (!desc) { alert('Please describe what you ate.'); return; }
+  const time = document.getElementById('foodTime').value;
+  if (!time) { alert('Please set a time.'); return; }
+
+  const entry = {
+    id: Date.now(),
+    desc,
+    time,
+    mealType: document.getElementById('mealType').value,
+    hunger: hungerVal,
+    satiety: satietyVal,
+    notes: document.getElementById('foodNotes').value.trim(),
+    insight: null
+  };
+
+  const entries = await loadFood();
+  entries.push(entry);
+  await saveFood(entries);
+
+  // Reset form
+  document.getElementById('foodDesc').value = '';
+  document.getElementById('foodNotes').value = '';
+  hungerVal = null; satietyVal = null;
+  document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected-hunger','selected-satiety'));
+  const now = new Date();
+  document.getElementById('foodTime').value = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+
+  renderToday();
+
+  // Get quick AI insight for this entry (non-blocking)
+  fetchEntryInsight(entry, entries);
+}
+
+// ── Per-entry AI insight ──
+async function fetchEntryInsight(entry, allEntries) {
+  if (!getApiKey()) return; // No key set — skip silently, insights tab explains how to enable
+
+  const recent = allEntries.slice(-20).map(e =>
+    `${e.time} [${e.mealType}] ${e.desc} | hunger:${e.hunger||'?'} satiety:${e.satiety||'?'}`
+  ).join('\n');
+
+  try {
+    const text = await callClaude(
+      `You are a nutrition and mindful eating coach reviewing someone's food log. 
+Give a 1-2 sentence insight about the most recent entry in the context of their overall log. 
+Focus on patterns (hunger vs satiety, timing, food choices). Be warm and specific. No bullet points. 
+Keep it under 60 words. Never give medical advice.`,
+      `My food log (most recent last):\n${recent}\n\nGive a brief insight about my most recent entry in context.`
+    );
+    if (text) {
+      const entries = await loadFood();
+      const idx = entries.findIndex(e => e.id === entry.id);
+      if (idx !== -1) {
+        entries[idx].insight = text;
+        await saveFood(entries);
+        renderToday();
+      }
+    }
+  } catch (e) { console.log('Insight error:', e); }
+}
+
+// ── Render today ──
+async function renderToday() {
+  const entries = await loadFood();
+  const today = new Date().toDateString();
+  const todayEntries = entries.filter(e => new Date(e.time).toDateString() === today);
+
+  const wrap = document.getElementById('todayEntries');
+  const section = document.getElementById('todaySection');
+
+  if (!todayEntries.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+
+  wrap.innerHTML = todayEntries.slice().reverse().map(e => entryHTML(e)).join('');
+}
+
+function entryHTML(e) {
+  const t = new Date(e.time);
+  const timeStr = t.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit'});
+  const dateStr = t.toLocaleDateString('en-US', {month:'short',day:'numeric'});
+  return `<div class="entry">
+    <div class="entry-time">${dateStr} · ${timeStr} · ${capitalize(e.mealType)}</div>
+    <div class="entry-food">${escHtml(e.desc)}</div>
+    <div class="entry-meta">
+      ${e.hunger ? `<span class="badge badge-hunger">🔥 Hunger ${e.hunger}/5</span>` : ''}
+      ${e.satiety ? `<span class="badge badge-satiety">✓ Satisfied ${e.satiety}/5</span>` : ''}
+      <button class="delete-btn" onclick="deleteEntry(${e.id})">✕</button>
+    </div>
+    ${e.notes ? `<div class="entry-notes">${escHtml(e.notes)}</div>` : ''}
+    ${e.insight ? `<div class="entry-insight"><div class="insight-label">✦ Insight</div>${escHtml(e.insight)}</div>` : (getApiKey() ? '<div class="entry-insight" id="ins-'+e.id+'"><div class="insight-label"><span class="loading"></span>Generating insight…</div></div>' : '')}
+  </div>`;
+}
+
+// ── Delete entry ──
+async function deleteEntry(id) {
+  if (!confirm('Remove this entry?')) return;
+  const entries = await loadFood();
+  await saveFood(entries.filter(e => e.id !== id));
+  renderToday();
+  renderHistory();
+}
+
+// ── History ──
+async function renderHistory() {
+  const entries = await loadFood();
+  const fromEl = document.getElementById('filterFrom');
+  const toEl = document.getElementById('filterTo');
+
+  let filtered = [...entries];
+  if (fromEl.value) filtered = filtered.filter(e => e.time >= fromEl.value);
+  if (toEl.value) filtered = filtered.filter(e => e.time <= toEl.value);
+
+  const content = document.getElementById('historyContent');
+  if (!filtered.length) {
+    content.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-msg">No entries yet. Start logging to see your history here.</div></div>`;
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  filtered.slice().reverse().forEach(e => {
+    const d = new Date(e.time).toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'});
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(e);
+  });
+
+  content.innerHTML = Object.entries(groups).map(([date, items]) => `
+    <div style="margin-bottom:24px;">
+      <div class="section-label" style="margin-bottom:8px;">${date}</div>
+      ${items.map(e => entryHTML(e)).join('')}
+    </div>
+  `).join('');
+}
+
+function clearHistoryFilter() {
+  document.getElementById('filterFrom').value = '';
+  document.getElementById('filterTo').value = '';
+  renderHistory();
+}
+
+// ── API Key management ──
+const API_KEY_STORAGE = 'nourish_api_key';
+
+function getApiKey() {
+  return localStorage.getItem(API_KEY_STORAGE) || '';
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) { alert('Please paste a key first.'); return; }
+  localStorage.setItem(API_KEY_STORAGE, val);
+  document.getElementById('apiKeyInput').value = '';
+  refreshApiKeyStatus();
+}
+
+function clearApiKey() {
+  if (!confirm('Remove your saved API key?')) return;
+  localStorage.removeItem(API_KEY_STORAGE);
+  refreshApiKeyStatus();
+}
+
+function refreshApiKeyStatus() {
+  const status = document.getElementById('apiKeyStatus');
+  const key = getApiKey();
+  if (key) {
+    status.innerHTML = `<span style="color:var(--sage);">✓ Key saved (${key.slice(0,8)}…${key.slice(-4)})</span>`;
+  } else {
+    status.innerHTML = `<span style="color:var(--ink-soft);">No key saved — AI insights disabled until you add one.</span>`;
+  }
+}
+
+async function callClaude(systemPrompt, userMessage) {
+  const key = getApiKey();
+  if (!key) {
+    throw new Error('NO_API_KEY');
+  }
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    })
+  });
+  if (!resp.ok) {
+    const errBody = await resp.text();
+    throw new Error(`API error ${resp.status}: ${errBody.slice(0,200)}`);
+  }
+  const data = await resp.json();
+  return data.content?.[0]?.text || '';
+}
+
+document.addEventListener('DOMContentLoaded', refreshApiKeyStatus);
+
+// ── Weight ──
+async function logWeight() {
+  const rawVal = document.getElementById('weightVal').value;
+  const val = parseFloat(rawVal);
+  const date = document.getElementById('weightDate').value;
+  if (rawVal === '' || isNaN(val)) { alert('Please enter a weight.'); return; }
+  if (!date) { alert('Please select a date.'); return; }
+
+  const btn = document.querySelector('#tab-weight .btn-earth');
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Saving…';
+  btn.disabled = true;
+
+  try {
+    const entries = await loadWeight();
+    const idx = entries.findIndex(e => e.date === date);
+    if (idx !== -1) entries[idx].val = val;
+    else entries.push({ date, val });
+    entries.sort((a,b) => a.date.localeCompare(b.date));
+
+    await saveWeight(entries);
+
+    // Verify it actually landed
+    const check = await loadWeight();
+    const saved = check.find(e => e.date === date);
+    if (!saved || saved.val !== val) {
+      throw new Error('Verification failed: entry not found after save');
+    }
+
+    document.getElementById('weightVal').value = '';
+    renderWeight();
+  } catch (err) {
+    console.error('Weight save failed:', err);
+    alert('Something went wrong saving your weight: ' + (err.message || err) + '\n\nPlease try again.');
+  } finally {
+    btn.textContent = originalLabel;
+    btn.disabled = false;
+  }
+}
+
+let weightChartInstance = null;
+
+async function renderWeight() {
+  const entries = await loadWeight();
+  const list = document.getElementById('weightList');
+
+  if (!entries.length) {
+    document.getElementById('weightChartWrap').innerHTML = `<div class="empty"><div class="empty-icon">⚖️</div><div class="empty-msg">Log your weight to start tracking the trend.</div></div>`;
+    list.innerHTML = '';
+    return;
+  }
+
+  // Chart
+  const wrap = document.getElementById('weightChartWrap');
+  wrap.innerHTML = '<canvas id="weightChart" height="220"></canvas>';
+
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  const labels = entries.map(e => {
+    const d = new Date(e.date + 'T12:00:00');
+    return d.toLocaleDateString('en-US', {month:'short',day:'numeric'});
+  });
+  const vals = entries.map(e => e.val);
+  const min = Math.min(...vals) - 2;
+  const max = Math.max(...vals) + 2;
+
+  // Simple canvas chart
+  drawLineChart(ctx, labels, vals, min, max);
+
+  // List
+  list.innerHTML = '<div class="section-label" style="margin-top:8px;">Log</div>' +
+    entries.slice().reverse().map((e, i, arr) => {
+      const prev = arr[i+1];
+      const delta = prev ? (e.val - prev.val).toFixed(1) : null;
+      const sign = delta > 0 ? '+' : '';
+      const cls = delta > 0 ? 'up' : 'down';
+      const d = new Date(e.date + 'T12:00:00');
+      const dateStr = d.toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric'});
+      return `<div class="weight-row">
+        <span class="weight-date">${dateStr}</span>
+        <span class="weight-val">${e.val} lbs</span>
+        ${delta !== null ? `<span class="weight-delta ${cls}">${sign}${delta}</span>` : '<span></span>'}
+        <button class="delete-btn" onclick="deleteWeight('${e.date}')">✕</button>
+      </div>`;
+    }).join('');
+}
+
+async function deleteWeight(date) {
+  if (!confirm('Remove this entry?')) return;
+  const entries = await loadWeight();
+  await saveWeight(entries.filter(e => e.date !== date));
+  renderWeight();
+}
+
+function drawLineChart(ctx, labels, vals, min, max) {
+  const W = ctx.canvas.parentElement.clientWidth || 600;
+  ctx.canvas.width = W;
+  const H = 220;
+  const pad = { top: 16, right: 20, bottom: 40, left: 52 };
+  const cW = W - pad.left - pad.right;
+  const cH = H - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+
+  const toX = i => pad.left + (i / (vals.length - 1 || 1)) * cW;
+  const toY = v => pad.top + (1 - (v - min) / (max - min)) * cH;
+
+  // Grid lines
+  const ticks = 5;
+  for (let i = 0; i <= ticks; i++) {
+    const v = min + (max - min) * (i / ticks);
+    const y = toY(v);
+    ctx.strokeStyle = '#e2ddd8';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left+cW, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8a8a8a';
+    ctx.font = '10px DM Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(1), pad.left - 6, y + 4);
+  }
+
+  if (vals.length < 2) {
+    // Single point
+    ctx.beginPath();
+    ctx.arc(toX(0), toY(vals[0]), 5, 0, Math.PI*2);
+    ctx.fillStyle = '#8B6F5C';
+    ctx.fill();
+  } else {
+    // Gradient fill
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top+cH);
+    grad.addColorStop(0, 'rgba(139,111,92,0.15)');
+    grad.addColorStop(1, 'rgba(139,111,92,0)');
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(vals[0]));
+    vals.forEach((v,i) => { if(i>0) ctx.lineTo(toX(i), toY(v)); });
+    ctx.lineTo(toX(vals.length-1), pad.top+cH);
+    ctx.lineTo(toX(0), pad.top+cH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(vals[0]));
+    vals.forEach((v,i) => { if(i>0) ctx.lineTo(toX(i), toY(v)); });
+    ctx.strokeStyle = '#8B6F5C';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Dots
+    vals.forEach((v,i) => {
+      ctx.beginPath();
+      ctx.arc(toX(i), toY(v), 4, 0, Math.PI*2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.strokeStyle = '#8B6F5C';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+  }
+
+  // X labels — only a subset
+  ctx.fillStyle = '#8a8a8a';
+  ctx.font = '10px DM Sans, sans-serif';
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(labels.length / 6));
+  labels.forEach((l,i) => {
+    if (i % step === 0 || i === labels.length-1) {
+      ctx.fillText(l, toX(i), H - pad.bottom + 16);
+    }
+  });
+}
+
+// ── Quick stats ──
+async function renderQuickStats() {
+  const entries = await loadFood();
+  const weights = await loadWeight();
+  const stats = document.getElementById('quickStats');
+
+  if (!entries.length) {
+    stats.innerHTML = '<p style="font-size:13px;color:var(--ink-soft);">Log some food to see your stats.</p>';
+    return;
+  }
+
+  const avgHunger = avg(entries.filter(e=>e.hunger).map(e=>e.hunger));
+  const avgSatiety = avg(entries.filter(e=>e.satiety).map(e=>e.satiety));
+  const meals = entries.length;
+  const lastWeight = weights.length ? weights[weights.length-1].val + ' lbs' : '—';
+
+  stats.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-val">${meals}</div><div class="stat-lbl">Entries logged</div></div>
+      <div class="stat-box"><div class="stat-val">${avgHunger ? avgHunger.toFixed(1) : '—'}</div><div class="stat-lbl">Avg hunger</div></div>
+      <div class="stat-box"><div class="stat-val">${avgSatiety ? avgSatiety.toFixed(1) : '—'}</div><div class="stat-lbl">Avg satiety</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:16px;">${lastWeight}</div><div class="stat-lbl">Last weight</div></div>
+    </div>`;
+}
+
+// ── AI Insights ──
+function quickInsight(q) {
+  document.getElementById('insightQuestion').value = q;
+  getInsights();
+}
+
+async function getInsights() {
+  const question = document.getElementById('insightQuestion').value.trim();
+  if (!question) { alert('Ask a question first.'); return; }
+
+  if (!getApiKey()) {
+    document.getElementById('insightResult').innerHTML = `<div class="insight-card"><p>Add your Anthropic API key above to enable AI insights.</p></div>`;
+    return;
+  }
+
+  const entries = await loadFood();
+  const weights = await loadWeight();
+
+  if (!entries.length) {
+    document.getElementById('insightResult').innerHTML = `<div class="insight-card"><p>You haven't logged any food yet. Start logging to get personalized insights!</p></div>`;
+    return;
+  }
+
+  const logText = entries.slice(-40).map(e =>
+    `${e.time} [${e.mealType}] ${e.desc} | hunger:${e.hunger||'?'}/5 satiety:${e.satiety||'?'}/5${e.notes ? ' | note: '+e.notes : ''}`
+  ).join('\n');
+
+  const weightText = weights.slice(-20).map(w => `${w.date}: ${w.val} lbs`).join('\n');
+
+  const resultEl = document.getElementById('insightResult');
+  resultEl.innerHTML = `<div class="insight-card"><p><span class="loading"></span>Analyzing your log…</p></div>`;
+
+  try {
+    const text = await callClaude(
+      `You are a warm, knowledgeable nutrition and mindful eating coach. 
+You have access to someone's food log with hunger ratings (1-5, where 5 is ravenous) and satiety ratings (1-5, where 5 is very full). 
+You also have their weight history.
+Give thoughtful, specific, actionable insights. 
+Format your response in 2-4 short paragraphs. No bullet points. No headers. 
+Be empathetic, evidence-based, and observational rather than prescriptive. 
+Never give medical advice. Keep it under 250 words.`,
+      `Food log:\n${logText}\n\nWeight log:\n${weightText || 'Not provided'}\n\nQuestion: ${question}`
+    );
+    resultEl.innerHTML = `<div class="insight-card">
+      <div class="insight-title">✦ ${escHtml(question)}</div>
+      <p>${escHtml(text || 'Unable to generate insights right now.').replace(/\n\n/g, '</p><p style="margin-top:10px;">').replace(/\n/g, '<br>')}</p>
+    </div>`;
+  } catch(e) {
+    console.error('Insight error:', e);
+    resultEl.innerHTML = `<div class="insight-card"><p>Couldn't reach the AI right now (${escHtml(e.message)}). Check your API key and try again.</p></div>`;
+  }
+}
+
+// ── Utilities ──
+function avg(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null; }
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
